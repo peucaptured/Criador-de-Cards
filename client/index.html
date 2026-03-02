@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCG Tático – Card Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ TOP BAR ══ -->
+<header class="topbar">
+  <div class="topbar-brand">🎴 TCG Tático <span>Card Builder</span></div>
+  <div class="topbar-actions">
+    <button id="btn-export-compendium" title="Baixar compendium.json">⬇ Compendium</button>
+    <label id="btn-import-compendium" title="Importar compendium.json">
+      ⬆ Importar
+      <input type="file" id="file-import-compendium" accept=".json" style="display:none" />
+    </label>
+    <button id="btn-new-card" class="primary">+ Nova Carta</button>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- ══════════════════════════════════════════ LEFT SIDEBAR – Card List ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Compendium</span>
+      <input type="text" id="search-cards" placeholder="🔍 buscar..." />
+    </div>
+    <ul id="card-list" class="card-list"></ul>
+  </aside>
+
+  <!-- ════════════════════════════════════════════ CENTER – Editor Form ══ -->
+  <main class="editor-panel" id="editor-panel">
+    <div class="editor-scroll">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Tipo</label>
+          <select id="f-category">
+            <option value="creature">🗡 Criatura</option>
+            <option value="equipment">⚙ Equipamento</option>
+            <option value="ritual">✨ Ritual</option>
+            <option value="leader">👑 Líder</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Facção</label>
+          <select id="f-faction">
+            <option value="neutral">Neutro</option>
+            <option value="vardo">Vardo</option>
+            <option value="misterios">Mistérios</option>
+            <option value="markath">Markath</option>
+            <option value="darytos">Darytos</option>
+            <option value="animaria">Animaria</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Nome da Carta</label>
+        <input type="text" id="f-name" placeholder="Ex: Guerreiro das Ruínas" maxlength="40" />
+      </div>
+
+      <!-- ART CROP CONTROLS -->
+      <fieldset id="section-art-crop">
+        <legend>Enquadramento da Arte</legend>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Pan X</label>
+            <input type="range" id="f-art-offset-x" min="-300" max="300" value="0" />
+            <span id="f-art-offset-x-val" class="range-val">0</span>
+          </div>
+          <div class="field-group">
+            <label>Pan Y</label>
+            <input type="range" id="f-art-offset-y" min="-300" max="300" value="0" />
+            <span id="f-art-offset-y-val" class="range-val">0</span>
+          </div>
+          <div class="field-group">
+            <label>Zoom Arte</label>
+            <input type="range" id="f-art-zoom" min="100" max="200" value="100" />
+            <span id="f-art-zoom-val" class="range-val">1.0×</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ART UPLOAD -->
+      <div class="field-group">
+        <label>Imagem / Arte</label>
+        <div class="art-upload-area" id="art-upload-area">
+          <input type="file" id="f-art" accept="image/*" />
+          <div class="art-upload-hint" id="art-upload-hint">Clique ou arraste uma imagem</div>
+          <img id="art-preview" class="art-preview-img" style="display:none" />
+        </div>
+        <button class="btn-small" id="btn-clear-art" style="margin-top:4px">✕ Remover arte</button>
+      </div>
+
+      <!-- COST -->
+      <fieldset>
+        <legend>Custo</legend>
+        <div class="field-row">
+          <div class="field-group small">
+            <label>Número</label>
+            <input type="number" id="f-cost-number" min="0" max="20" value="0" />
+          </div>
+          <div class="field-group small">
+            <label>⚙ Metal</label>
+            <input type="number" id="f-cost-metal" min="0" max="10" value="0" />
+          </div>
+          <div class="field-group small">
+            <label>🌾 Comida</label>
+            <input type="number" id="f-cost-comida" min="0" max="10" value="0" />
+          </div>
+          <div class="field-group small">
+            <label>🪵 Madeira</label>
+            <input type="number" id="f-cost-madeira" min="0" max="10" value="0" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- STATS (creature / leader) -->
+      <fieldset id="section-stats" class="type-section">
+        <legend>Estatísticas</legend>
+        <div class="field-row">
+          <div class="field-group small">
+            <label>❤ HP</label>
+            <input type="number" id="f-hp" min="0" max="999" value="10" />
+          </div>
+          <div class="field-group small">
+            <label>🛡 DEF</label>
+            <input type="number" id="f-def" min="0" max="99" value="0" />
+          </div>
+          <div class="field-group small">
+            <label>👟 MOV</label>
+            <input type="number" id="f-mov" min="0" max="99" value="3" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ATTACKS (creature / leader) -->
+      <fieldset id="section-attacks" class="type-section">
+        <legend>Ataques <button class="btn-small" id="btn-add-attack">+ Adicionar</button></legend>
+        <div id="attacks-container"></div>
+      </fieldset>
+
+      <!-- RITUAL OPTIONS -->
+      <fieldset id="section-ritual" class="type-section" style="display:none">
+        <legend>Opções de Ritual</legend>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Velocidade</label>
+            <select id="f-ritual-speed">
+              <option value="rapido">⚡ Rápido</option>
+              <option value="lento">🐢 Lento</option>
+            </select>
+          </div>
+          <div class="field-group checkbox-group">
+            <label><input type="checkbox" id="f-ritual-reaction" /> É Reação</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- LEADER OPTIONS -->
+      <fieldset id="section-leader" class="type-section" style="display:none">
+        <legend>Opções de Líder</legend>
+        <div class="field-group">
+          <label>Papel</label>
+          <select id="f-leader-role">
+            <option value="general">⚔ General</option>
+            <option value="nobre">👑 Nobre</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Habilidade Passiva</label>
+          <textarea id="f-leader-passive" rows="2" placeholder="Descrição da passiva..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>Habilidade Ativa (Ação)</label>
+          <textarea id="f-leader-action" rows="2" placeholder="Descrição da ação..."></textarea>
+        </div>
+      </fieldset>
+
+      <!-- EQUIPMENT OPTIONS -->
+      <fieldset id="section-equipment" class="type-section" style="display:none">
+        <legend>Opções de Equipamento</legend>
+        <div class="field-row">
+          <div class="field-group checkbox-group">
+            <label><input type="checkbox" id="f-eq-legendary" /> Lendário</label>
+          </div>
+          <div class="field-group checkbox-group">
+            <label><input type="checkbox" id="f-eq-city" /> Cidade</label>
+          </div>
+          <div class="field-group checkbox-group">
+            <label><input type="checkbox" id="f-eq-castle" /> Castelo</label>
+          </div>
+          <div class="field-group small">
+            <label>Rodadas p/ Construir</label>
+            <input type="number" id="f-eq-rounds" min="0" max="20" value="0" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- EFFECT TEXT (all types) -->
+      <fieldset>
+        <legend>Texto / Efeito</legend>
+        <textarea id="f-text" rows="4" placeholder="Efeito ou descrição da carta..."></textarea>
+      </fieldset>
+
+      <!-- TAGS -->
+      <fieldset>
+        <legend>Tags <span class="hint">(separadas por vírgula)</span></legend>
+        <input type="text" id="f-tags" placeholder="ex: guerreiro, elite, veneno" />
+      </fieldset>
+
+      <!-- ACTION BUTTONS -->
+      <div class="editor-actions">
+        <button id="btn-save-card" class="primary">💾 Salvar Carta</button>
+        <button id="btn-export-png">⬇ Exportar PNG</button>
+        <button id="btn-cancel" class="danger">✕ Cancelar</button>
+      </div>
+      <div id="editor-status" class="editor-status"></div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════ RIGHT – Canvas Preview ══ -->
+  <section class="preview-panel">
+    <div class="preview-header">
+      <span>Preview</span>
+      <label class="zoom-label">
+        Zoom
+        <input type="range" id="zoom-slider" min="30" max="100" value="55" />
+        <span id="zoom-value">55%</span>
+      </label>
+    </div>
+    <div class="canvas-wrapper" id="canvas-wrapper">
+      <div id="canvas-scaler">
+        <canvas id="card-canvas" width="750" height="1050"></canvas>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /workspace -->
+
+<!-- ═══════════════════════════════════════ ATTACK ROW TEMPLATE (hidden) ══ -->
+<template id="tpl-attack-row">
+  <div class="attack-row" data-index="">
+    <div class="attack-row-header">
+      <span class="attack-num">Ataque #<em class="atknum">1</em></span>
+      <button class="btn-small danger btn-remove-attack">✕</button>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Nome</label>
+        <input type="text" class="atk-name" placeholder="Golpe Pesado" />
+      </div>
+      <div class="field-group small">
+        <label>HIT</label>
+        <input type="number" class="atk-hit" min="0" max="99" value="0" />
+      </div>
+      <div class="field-group small">
+        <label>DMG</label>
+        <input type="text" class="atk-dmg" placeholder="2+d6" />
+      </div>
+      <div class="field-group small">
+        <label>RNG</label>
+        <input type="number" class="atk-rng" min="1" max="20" value="1" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Texto opcional</label>
+      <input type="text" class="atk-text" placeholder="..." />
+    </div>
+  </div>
+</template>
+
+<!-- ══════════════════════════════════════════════════════ CARD LIST ITEM ══ -->
+<template id="tpl-card-item">
+  <li class="card-item" data-id="">
+    <div class="card-item-badge"></div>
+    <div class="card-item-info">
+      <strong class="card-item-name"></strong>
+      <small class="card-item-meta"></small>
+    </div>
+    <div class="card-item-actions">
+      <button class="btn-icon btn-edit" title="Editar">✏</button>
+      <button class="btn-icon btn-duplicate" title="Duplicar">⧉</button>
+      <button class="btn-icon btn-delete danger" title="Deletar">🗑</button>
+    </div>
+  </li>
+</template>
+
+<!-- ══════════════════════════════════════════════════════════ APP SCRIPTS ══ -->
+<script src="js/api.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/cardList.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
